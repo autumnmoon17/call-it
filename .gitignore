@@ -1,0 +1,11 @@
+# secrets never leave the laptop
+*.env
+.env*
+local.env
+
+node_modules/
+sim/out/
+*.log
+.DS_Store
+Thumbs.db
+.claude/
