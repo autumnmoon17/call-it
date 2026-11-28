@@ -25,6 +25,8 @@ const CONCURRENCY = Number(arg('concurrency', 3));
 const SEED = Number(arg('seed', 42));
 const CHROME = arg('chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe');
 const RUN = arg('run', `run-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+// Extra query parameters, e.g. --params env=dev sends a wiring smoke test to the Development environment.
+const EXTRA = new URLSearchParams(arg('params', ''));
 
 // ---- seeded randomness, so a run can be reproduced ----
 function mulberry32(a) {
@@ -63,6 +65,7 @@ async function play(browser, index) {
   try {
     const url = new URL(URL_BASE);
     url.searchParams.set('sim', '1');
+    for (const [k, v] of EXTRA) url.searchParams.set(k, v);
     await page.goto(url.toString(), { waitUntil: 'networkidle2', timeout: 30000 });
     await page.click('#start');
     for (let k = 0; k < CARDS.length; k++) {
