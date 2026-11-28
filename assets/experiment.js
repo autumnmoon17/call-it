@@ -5,13 +5,18 @@ import { environmentKey } from './config.js';
 
 const FLAG = 'result_card';
 const CONTROL = 'number_first';
+// A/A calibration, Development environment only: an experiment on this flag splits players into two arms that see
+// exactly the same game, to show what noise looks like. Reading it records the exposure; its value is never used.
+const AA_FLAG = 'aa_noop';
 let ready = false;
+let calibrating = false;
 
 /** Called once, when the player presses Start. `identity` is stable for this player. */
 export async function startExperiment(identity, options = {}) {
   try {
     await flagsmith.init({ environmentID: environmentKey(options), enableEvents: true });
     await flagsmith.identify(identity);
+    calibrating = Boolean(options.development);
     ready = true;
   } catch (e) {
     ready = false;
@@ -22,6 +27,7 @@ export async function startExperiment(identity, options = {}) {
 export function cardFormat() {
   try {
     if (!ready) return CONTROL;
+    if (calibrating) flagsmith.getExperimentFlag(AA_FLAG);
     const value = flagsmith.getExperimentFlag(FLAG)?.value;
     return value === 'interval_first' ? value : CONTROL;
   } catch (e) {
