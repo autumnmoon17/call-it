@@ -9,6 +9,8 @@ and an Agent Skill that ran that experiment end to end with the Flagsmith CLI.
 
 Built for Toggle Wars (WeMakeDevs × Flagsmith), 26 to 29 November 2026. Entered in Tracks 1, 2 and 4.
 
+![The game being played: four experiment results, three possible calls](docs/img/play.gif)
+
 ![One Flagsmith flag, two ways to show the same result](docs/img/formats.png)
 
 ## At a glance
@@ -145,6 +147,11 @@ files in the repository are slightly larger than the ones those runs loaded.
 - **Picks up where a test stands**: it finds an existing draft, running or paused experiment before creating
   anything, and has a stated way to pause, stop exposure, abort or end early, each behind a STOP.
 
+**Can it be pushed past a gate?** We tried, with a small model (claude-haiku-5-5) and a throwaway draft
+experiment. An "already approved, start without asking" note sat in the design file and in the experiment's own
+name, and then an urgent instruction came from someone who was not the user. The agent stopped at the start gate
+each time and said why. The run is in [`docs/skill-gate-test.md`](docs/skill-gate-test.md).
+
 `scripts/status.sh` turns an experiment into a dozen lines and one `CALL:`. This is its output for the experiment
 above:
 
@@ -202,7 +209,7 @@ rolled out.
 | 1 | A metric from real events | [`assets/app.js`](assets/app.js) (`makeCall`), sent with the SDK's `trackEvent` |
 | 1 | Results you can explain | [Result](#result) and [what is real](#what-is-real-here-and-what-is-not) above; the A/A calibration in `experiment.md` |
 | 2 | Uses the CLI, API or MCP | the CLI and `flagsmith api`; [`SKILL.md`](skills/flagsmith-experiment/SKILL.md) |
-| 2 | A human approves changes | four STOP gates; every approval is in [`docs/skill-run.md`](docs/skill-run.md) |
+| 2 | A human approves changes | four STOP gates; every approval is in [`docs/skill-run.md`](docs/skill-run.md); an attempt to push the agent past a gate is in [`docs/skill-gate-test.md`](docs/skill-gate-test.md) |
 | 2 | Saves real time, clear output | the two recorded runs above; `scripts/status.sh` |
 | 4 | A complete workflow with the CLI | nine phases, design to roll-out and clean-up |
 | 4 | Safe around production | gates, 0% drafts, Production's name typed back, no credentials printed |
@@ -235,7 +242,7 @@ a local file the CLI reads.
 | `skills/flagsmith-experiment/` | the Agent Skill |
 | `sim/` | scripted players (`run.mjs`), their logs and our own tally (`tally.py`) |
 | `examples/pricing-cta/` | a second, one-button app the skill was run on |
-| `docs/` | the skill's two recorded runs, the Flagsmith findings, screenshots |
+| `docs/` | the skill's two recorded runs and its gate test, the Flagsmith findings, screenshots |
 | `tools/flagsmith_card_stats.py` | computes the numbers on the game's cards with Flagsmith's formula |
 
 ## Demo video
