@@ -58,7 +58,9 @@ function intervalSvg(card) {
   const reach = Math.max(Math.abs(lo), Math.abs(hi), 10) * 1.25;
   const max = Math.ceil(reach / 20) * 20; // a multiple of 20 keeps the half-way ticks round
   // Layout, top to bottom: zone labels, shaded zones with the interval bar, axis, tick labels.
-  const W = 640, H = 150, pad = 36;
+  // On a phone the chart is drawn on a narrower canvas, so its labels stay readable when it scales down.
+  const narrow = typeof window !== 'undefined' && window.innerWidth < 560;
+  const W = narrow ? 400 : 640, H = 150, pad = narrow ? 30 : 36;
   const zoneTop = 26, axisY = 104, barY = 70;
   const x = (v) => pad + ((v + max) / (2 * max)) * (W - 2 * pad);
   const ticks = [-max, -max / 2, 0, max / 2, max];
