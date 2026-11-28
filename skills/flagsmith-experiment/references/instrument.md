@@ -13,9 +13,14 @@ experiment flag, and **conversions** only count after an identity's first exposu
 | Java | `flagsmith-java-client` 8.2.0 | `fs.getExperimentFlag("flag", id)` | `fs.trackEvent("event", id, value, null, null)` |
 | Flutter | `flagsmith` 6.2.0 | `await fs.getExperimentFlag('flag', user: u)` | `fs.trackEvent('event', user: u)` |
 
-Initialise with events on: JS `enableEvents: true`, Python `enable_events=True`, Node `enableEvents: true`.
-Events are batched (every ~10 s): flush before the process or page ends (JS `await flagsmith.flushEvents()`,
-Node `await fs.close()`, Python short scripts `EventProcessorConfig(max_buffer_items=1)`).
+Initialise with events on: JS/React `enableEvents: true`, Node `enableEvents: true`, Python `enable_events=True`,
+Java `FlagsmithConfig.newBuilder().withEnableEvents(true)`, Go `flagsmith.WithEvents(ctx)`, Flutter
+`FlagsmithConfig(enableEvents: true)`. Events are batched (~10 s): send what is left before exit. JS/Flutter
+`await flushEvents()`, Node `await close()`, Java `close()`, Go `FlushEvents(ctx)`, Python short scripts
+`EventProcessorConfig(max_buffer_items=1)`.
+Self-hosted: also set the API URL (`…/api/v1/`) and the events URL (your ingestion service, or `…/api/` when events go
+to the Flagsmith database), or events go to Cloud and are silently dropped.
+Never key a variation `control` (reserved). Fall back to the control value, not the string 'control'.
 
 ## Browser example
 
@@ -26,7 +31,7 @@ await flagsmith.init({ environmentID: CLIENT_SIDE_KEY, enableEvents: true });
 await flagsmith.identify(visitorId);                     // stable: persisted in localStorage
 
 // where the variation is actually shown:
-const variation = flagsmith.getExperimentFlag('checkout_button')?.value ?? 'control';
+const variation = flagsmith.getExperimentFlag('checkout_button')?.value ?? CONTROL_VALUE;  // the flag's own control value, never the string 'control'
 
 // at the moment of success, never on page load:
 flagsmith.trackEvent('purchase_completed');

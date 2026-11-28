@@ -31,7 +31,7 @@ This is the results page of one of our experiments. Flagsmith says there is a wi
 
 ![Flagsmith: 95% Winner Probability Confirmed. Consider rolling out b to all users.](docs/img/flagsmith-aa-banner.png)
 
-Read the hypothesis line above the banner. It is an A/A test, the calibration Flagsmith's own guide recommends: both
+Read the hypothesis line above the banner. It is an A/A test, the calibration the hackathon's own guide recommends: both
 arms see exactly the same game, and the +16.4% is noise. The chance behind the "95%" is 94.6%. We ran a second
 identical-arms test to see what the page says at an unremarkable chance:
 
@@ -109,7 +109,7 @@ started. Nothing above its results line has changed since (`git log -p experimen
 ## The Agent Skill (Tracks 2 and 4)
 
 [`skills/flagsmith-experiment`](skills/flagsmith-experiment) is an Agent Skill: one `SKILL.md`, three short references
-and two scripts. It takes a coding agent through a whole Flagsmith job with the Flagsmith CLI:
+and three scripts. It takes a coding agent through a whole Flagsmith job with the Flagsmith CLI:
 
 `context → design → flag, metrics, 0% draft → instrument → wiring check → start → watch → call → roll out`
 
@@ -124,9 +124,14 @@ and the roll-out. At each one the agent states exactly what will change and wait
 | [`docs/skill-run-example.md`](docs/skill-run-example.md) | [`examples/pricing-cta`](examples/pricing-cta), all nine phases including the roll-out | claude-haiku-5-5 | the operator session (a sandbox test) | 30,914 tokens | 16,738 | 24 / 19 |
 
 "Context added" is everything the skill and its run put into the agent's context after the harness's own system
-prompt and tool definitions (about 75,000 tokens, present before the skill loads). The skill itself is about 1,900
-tokens of `SKILL.md`. Agent working time was about 6 minutes for the first run and 9.5 minutes for the second. We did
-not time a person doing the same by hand, so we claim no ratio.
+prompt and tool definitions (about 75,000 tokens, present before the skill loads). Agent working time was about 6
+minutes for the first run and 9.5 minutes for the second. We did not time a person doing the same by hand, so we
+claim no ratio.
+
+**The skill's own size.** `SKILL.md` is 1,159 words (8.1 KB, roughly 2,000 to 2,500 tokens). The references and
+scripts are read or run only when a phase needs them. Both runs above were recorded with the 28 November version
+(952 words); an independent review then added the resume, pause and abort paths and rewrote the scripts, so the
+files in the repository are slightly larger than the ones those runs loaded.
 
 **What it does that a setup script does not:**
 
@@ -137,17 +142,29 @@ not time a person doing the same by hand, so we claim no ratio.
 - **Checks the split itself** when Flagsmith returns no sample-ratio value.
 - **Reads every metric**, including guardrails, which the dashboard's analysis table does not list.
 - **Calls a win only when the 95% interval is clear of zero**, and writes the readout interval first.
+- **Picks up where a test stands**: it finds an existing draft, running or paused experiment before creating
+  anything, and has a stated way to pause, stop exposure, abort or end early, each behind a STOP.
 
-`scripts/status.sh` turns an experiment into ten lines. This is its current output for the experiment above:
+`scripts/status.sh` turns an experiment into a dozen lines and one `CALL:`. This is its output for the experiment
+above:
 
 ```text
 Result card format · running · rollout 100%
-split: control 430 / interval_first 460 · SRM ok (chi2 1.01 < 10.828, local check; Flagsmith returned none)
-- held_on_inconclusive [increase]: control 160/430 (37.2%) vs interval_first 289/460 (62.8%)
+split: control 430 / interval_first 460 · SRM ok (chi2 1.01 < 10.828, local check) · excluded 0 · as of 2026-11-28T17:42Z
+- held_on_inconclusive [increase, PRIMARY]: control 160/430 (37.2%) vs interval_first 289/460 (62.8%)
     interval_first: between +44.9% and +92.8%, best guess +68.8%, chance >99.9% -> WIN
-- shipped_true_winner [not_decrease]: control 310/430 (72.1%) vs interval_first 318/460 (69.1%)
-    interval_first: between -12.2% and +4%, best guess -4.1%, chance 16.1% -> GUARDRAIL OK so far (harm up to -12.2% not ruled out)
+- shipped_true_winner [not_decrease, guardrail]: control 310/430 (72.1%) vs interval_first 318/460 (69.1%)
+    interval_first: between -12.2% and +4%, best guess -4.1%, chance 16.1% -> GUARDRAIL OPEN (harm up to -12.2% not ruled out; passes only if that is inside the margin agreed at design)
+- game_completed [not_decrease, guardrail]: control 396/430 (92.1%) vs interval_first 420/460 (91.3%)
+    interval_first: between -4.8% and +3.1%, best guess -0.9%, chance 33.4% -> GUARDRAIL OPEN (harm up to -4.8% not ruled out; passes only if that is inside the margin agreed at design)
+- calls_correct [increase]: control mean per identity 2.11 (n 430) vs interval_first mean per identity 2.54 (n 460)
+    interval_first: between +12.6% and +28.1%, best guess +20.4%, chance >99.9% -> WIN
+CALL: SHIP interval_first ONLY IF the guardrail margin agreed at design holds (primary interval clear of zero; open: shipped_true_winner harm up to -12.2%; game_completed harm up to -4.8%)
 ```
+
+The last line is the skill being stricter than we were. Our design, written before the run, only required that
+harm to the guardrail was not proven, and by that rule the result ships. The skill now asks for a guardrail margin
+at the design gate ("no worse than −5%"), and without one it will not print a bare SHIP.
 
 **Use it.** Copy `skills/flagsmith-experiment` into your agent's skills folder (for Claude Code,
 `~/.claude/skills/`), run `flagsmith init` in your repository, and ask: "A/B test the checkout button copy with

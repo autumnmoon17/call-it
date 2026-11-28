@@ -9,6 +9,9 @@ long outputs are trimmed, and paths on our machine are shortened.
   and relayed word for word. Lines starting `Operator:` come from the coordinating session that launched the run and
   told the agent when the traffic had finished.
 - **Environment:** the Flagsmith project's Simulation environment. Production was not touched.
+- **Skill version:** the run used the skill as it stood on 28 November. An independent review later rewrote the
+  scripts (`status.sh` now ends with one `CALL:` line, `wiring-check.sh` checks every arm and every metric event),
+  so the script output in this log differs from what the repository's scripts print today.
 
 ## Token count
 
