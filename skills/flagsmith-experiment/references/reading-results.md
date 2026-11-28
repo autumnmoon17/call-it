@@ -10,6 +10,8 @@ number is a belief, not a verdict.
    find the bug. No result is valid until that is fixed.
 2. **Collecting data.** Under 50 identities per arm (or 5 conversions, for occurrence metrics) there is no result.
 3. **Win** = chance > 95% **and** the interval sits entirely above zero (for a lower-is-better metric, below zero).
+   The chance is one-sided and the interval two-sided, so between 95% and 97.5% the dashboard can show a winner
+   banner while the interval still includes zero. Both conditions, always.
 4. **Loss** = chance < 5% **and** the interval sits entirely on the bad side of zero.
 5. **Inconclusive** = everything else, however good the headline looks. "+15% lift, 84%, interval −15% to +46%"
    is not a win: the data still fits a 15% loss.
@@ -31,4 +33,9 @@ Guardrail <metric>: between <ci_low> and <ci_high> → <fine|at risk>.
 Call: <SHIP <variant> | KEEP CONTROL | KEEP TESTING (~<x>× more traffic to settle it)>.
 ```
 Lead with the range and zero. Put the chance second, as a frequency. Never lead with the biggest green number.
-This order is the one the call-it experiment (see the repo README) tested.
+
+## Why both conditions
+
+An A/A test (two identical arms, 884 identities) once gave us "+16.4% lift, 95% Winner Probability Confirmed" with an
+interval of −3.5% to +36.3%. A 95% threshold is crossed by noise about one time in twenty; the interval is what shows
+it. If you have not run an A/A test on your pipeline, offer one: it costs one flag and shows what noise looks like.

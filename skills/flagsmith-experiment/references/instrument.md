@@ -17,19 +17,19 @@ Initialise with events on: JS `enableEvents: true`, Python `enable_events=True`,
 Events are batched (every ~10 s): flush before the process or page ends (JS `await flagsmith.flushEvents()`,
 Node `await fs.close()`, Python short scripts `EventProcessorConfig(max_buffer_items=1)`).
 
-## Browser example (the pattern used in call-it)
+## Browser example
 
 ```js
 import flagsmith from '@flagsmith/flagsmith';
 
 await flagsmith.init({ environmentID: CLIENT_SIDE_KEY, enableEvents: true });
-await flagsmith.identify(playerId);                      // stable: persisted in localStorage
+await flagsmith.identify(visitorId);                     // stable: persisted in localStorage
 
 // where the variation is actually shown:
-const format = flagsmith.getExperimentFlag('result_card')?.value ?? 'number_first';
+const variation = flagsmith.getExperimentFlag('checkout_button')?.value ?? 'control';
 
 // at the moment of success, never on page load:
-flagsmith.trackEvent('held_on_inconclusive');
+flagsmith.trackEvent('purchase_completed');
 
 addEventListener('pagehide', () => flagsmith.flushEvents());
 ```

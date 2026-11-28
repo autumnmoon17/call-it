@@ -116,6 +116,25 @@ formula ([`sim/tally.py`](sim/tally.py)) gives the same figures to the decimal, 
 also reconciles exactly: the log predicts 3,599 events (890 exposures, 449 + 628 + 816 conversions, 816 values) plus one
 warehouse test event, and Flagsmith's warehouse holds 3,600.
 
+### Calibration: an A/A run
+
+Run after the main experiment, on 28 Nov 2026, and not part of the pre-registration. Same pipeline, 884 simulated
+players with the same decision model, in the Development environment (experiment 1752). The flag `aa_noop` splits
+players 50/50 into two arms that see exactly the same game, so the true difference is zero.
+
+| | control | b | Lift | 95% credible interval | Chance to beat control |
+| --- | --- | --- | --- | --- | --- |
+| Players enrolled | 425 | 459 | | | |
+| Held off on the inconclusive result | 148 (34.8%) | 186 (40.5%) | +16.4% | −3.5% to +36.3% | 94.6% |
+| Shipped the true winner | 315 (74.1%) | 342 (74.5%) | +0.5% | −7.3% to +8.3% | 55.3% |
+| Completed the game | 382 (89.9%) | 416 (90.6%) | +0.8% | −3.5% to +5.2% | 64.5% |
+| Right calls out of four (mean) | 2.08 | 2.22 | +6.7% | −0.7% to +14.2% | 96.2% |
+
+Noise alone produced a 94.6% chance on the primary metric, which the dashboard shows as "95% Winner Probability
+Confirmed", and 96.2% on another metric. Every interval includes zero. By the decision rule above (chance over 95%
+and the interval clear of zero) all four are inconclusive, which is the right answer for two identical arms. One
+metric in four crossing 95% by chance is unremarkable, and that is the point: the chance alone is not a verdict.
+
 ### What this does and does not show
 
 All 890 players were simulated with the decision model written above, before the run. That model assumes interval-first
