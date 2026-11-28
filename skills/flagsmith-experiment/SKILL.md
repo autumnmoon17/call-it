@@ -20,9 +20,9 @@ key (`flagsmith config --jq .environment.value`).
 1. **STOP gates.** At each `STOP`, show exactly what will change (environment, flag, values, weights, rollout %, code
    diff) and wait for an explicit yes. Silence or "looks fine so far" is not a yes.
 2. **One environment at a time**, named by the human. Production also needs the human to type its name back.
-3. **Drafts carry no traffic.** A created experiment serves variants as soon as its rollout is above 0%, even before
-   `start` and even with `"enabled": false` (verified on Flagsmith Cloud, Nov 2026). Create at `rollout_percentage: 0`
-   and raise it only at the approved start.
+3. **Drafts carry no traffic.** A created experiment serves its variants as soon as its rollout is above 0%, before
+   `start` (verified on Flagsmith Cloud, Nov 2026). `enabled` in the rollout is the flag's on/off state for enrolled
+   identities, not a switch for the rollout. Create at `rollout_percentage: 0` and raise it only at the approved start.
 4. **Start multivariate**, every variation keyed. Never convert a boolean flag mid-test.
 5. **Same identifier everywhere.** Exposures and conversions are joined per identity.
 6. **Never call a winner from chance-to-win alone.** Read the credible interval first (Phase 7).
@@ -59,8 +59,8 @@ echo '{"name":"Signup completed","aggregation":"occurrence","direction":"up","de
   | flagsmith api "api/v1/environments/$ENV/experiment-metrics/" --input - --jq '{id, name}'
 ```
 `aggregation`: occurrence | count | sum | mean. `direction`: up | down | informational. Event names are case-sensitive.
-Write the experiment body from `references/api.md` with `"rollout_percentage": 0`, then
-`flagsmith api "api/v1/environments/$ENV/experiments/" --input experiment.json --jq '{id, status}'`.
+Take the experiment body from `references/api.md`, set `"rollout_percentage": 0`, and pipe it in (no temp files):
+`cat <<'EOF' | flagsmith api "api/v1/environments/$ENV/experiments/" --input - --jq '{id, status}'`.
 
 ## Phase 3 · Instrument the code
 
@@ -78,10 +78,10 @@ non-production environment, play the app once and confirm the warehouse event co
 `STOP`: "Start `$ID` in `$ENV` at <rollout>% with a <split> split, judged on <primary>, guarded by <guardrail>?" Then:
 ```bash
 flagsmith api "api/v1/environments/$ENV/experiments/$ID/start/" -X POST --jq .status        # running
-flagsmith api "api/v1/environments/$ENV/experiments/$ID/rollout/" -X PATCH --input rollout.json --jq .status
-bash scripts/wiring-check.sh $FLAG $ID 40                                                 # both arms reached
+echo "$ROLLOUT" | flagsmith api "api/v1/environments/$ENV/experiments/$ID/rollout/" -X PATCH --input - --jq .status
+bash scripts/wiring-check.sh $FLAG $ID                                                    # both arms reached
 ```
-`rollout.json` is the `experiment_rollout` block with the agreed percentage. The flag is locked while it runs.
+`$ROLLOUT` is the `experiment_rollout` block with the agreed percentage. The flag is locked while it runs.
 
 ## Phase 6 · Watch
 

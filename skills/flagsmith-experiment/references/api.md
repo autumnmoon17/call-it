@@ -45,8 +45,11 @@ key, `$ID` an experiment id. Add `--jq` to every call and select only what you n
 - `feature` is the flag's numeric id (`flagsmith feature get $FLAG --jq .id`).
 - `expected_direction`: `increase`, `decrease`, `not_increase`, `not_decrease`. The first metric is the primary;
   the `not_*` ones act as guardrails.
-- `rollout_percentage` 0 keeps the draft invisible. Any higher value serves variants immediately, before `start` and
-  even with `"enabled": false` (verified Nov 2026). Raise it with `PATCH …/rollout/` at the approved start.
+- `rollout_percentage` 0 keeps the draft invisible. Any higher value serves variants immediately, before `start`
+  (verified Nov 2026: a never-started draft at 100% served the variant to 7 of 20 fresh identities). Raise it with
+  `PATCH …/rollout/` at the approved start.
+- `enabled` is the flag's on/off state for enrolled identities, not a switch for the rollout: `false` serves the flag
+  as disabled to everyone the rollout covers.
 - Control is the flag's own value and takes whatever the variants leave (here 50%).
 - A flag can be in one running experiment at a time; its configuration is locked while it runs.
 

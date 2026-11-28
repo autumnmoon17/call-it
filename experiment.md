@@ -81,4 +81,48 @@ separately.
 
 ## Results
 
-(added after the run)
+Added 28 Nov 2026, after the run. Nothing above the line was changed.
+
+**Result card format · Simulation environment · 890 simulated players · experiment 942**
+
+| | number_first (control) | interval_first | Lift | 95% credible interval | Chance to beat control |
+| --- | --- | --- | --- | --- | --- |
+| Players enrolled | 430 | 460 | | | |
+| **Primary:** held off on the inconclusive result | 160 (37.2%) | 289 (62.8%) | +68.8% | **+44.9% to +92.8%** | >99.9% |
+| **Guardrail:** shipped the true winner | 310 (72.1%) | 318 (69.1%) | −4.1% | **−12.2% to +4.0%** | 16.1% |
+| Completed the game | 396 (92.1%) | 420 (91.3%) | −0.9% | −4.8% to +3.1% | 33.4% |
+| Right calls out of four (mean) | 2.11 | 2.54 | +20.4% | +12.6% to +28.1% | >99.9% |
+
+Read interval first:
+
+- **Primary.** The real effect is somewhere between +44.9% and +92.8%. Zero is far outside that range. Interval-first
+  cards moved the share of players who held off on the tempting, inconclusive result from 37% to 63%.
+- **Guardrail.** Between −12.2% and +4.0%, so zero is inside the range. No harm is shown, but a drop of up to 12% in
+  shipping true winners is not ruled out. Pinning it to about ±4% would take roughly four times the traffic (around
+  1,800 players per arm).
+- **Split.** 430 / 460 against a configured 50 / 50: chi-squared 1.01, well under the 10.83 that would signal a sample
+  ratio mismatch at p < 0.001. (Flagsmith returned no SRM value for this experiment; see the README for why. The check
+  above is ours.)
+- **Stopping rule.** Both arms passed 400, results were refreshed once, at 17:42 UTC on 28 Nov, and the decision was
+  made on that one reading.
+
+**Decision, by the rule fixed before launch: ship `interval_first`.** The primary's chance is above 95%, its interval
+is entirely above zero, the guardrail's interval does not sit entirely below zero, and the split is healthy.
+
+### Did Flagsmith count what happened?
+
+The simulation writes its own log of every player. Recomputing the statistics from that log with Flagsmith's published
+formula ([`sim/tally.py`](sim/tally.py)) gives the same figures to the decimal, for all four metrics. The event count
+also reconciles exactly: the log predicts 3,599 events (890 exposures, 449 + 628 + 816 conversions, 816 values) plus one
+warehouse test event, and Flagsmith's warehouse holds 3,600.
+
+### What this does and does not show
+
+All 890 players were simulated with the decision model written above, before the run. That model assumes interval-first
+cards get the interval read more often, and it contains a small real cost: a player who studies the interval sometimes
+overthinks a clear winner. The model's own expected rates were about 38% against 65% on the primary and 74% against 71%
+on the guardrail. The experiment recovered both, the large effect clearly and the small one only as a hint.
+
+So this run shows that the whole pipeline (flag, split, exposures, events, statistics, decision rule) measures a known
+effect correctly and reads a small, uncertain one honestly. It does not show how real people behave. That question is
+left to the real-player experiment on the live site, which uses the same flag, metrics and rule.

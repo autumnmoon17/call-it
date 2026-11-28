@@ -33,7 +33,8 @@ if [ -n "$a" ] && [ "$a" = "$b" ]; then ok "stable: the same identity resolves t
 status=""
 [ -n "$exp" ] && status=$(flagsmith api "api/v1/environments/$env/experiments/$exp/" --jq .status 2>/dev/null)
 if [ "$status" = "running" ]; then
-  spread=$(for i in $(seq 1 "$n"); do flagsmith eval "$flag" --identity "wiring-check-$i" --jq .value 2>/dev/null; done | sort | uniq -c | awk '{printf "%s%s=%s", (NR>1?", ":""), $2, $1}')
+  # Evaluations are transient (nothing is persisted, no exposure is recorded) and run 8 at a time.
+  spread=$(seq 1 "$n" | xargs -P 8 -I{} flagsmith eval "$flag" --identity "wiring-check-{}" --jq .value 2>/dev/null | sort | uniq -c | awk '{printf "%s%s=%s", (NR>1?", ":""), $2, $1}')
   arms=$(echo "$spread" | tr ',' '\n' | grep -c '=')
   if [ "$arms" -ge 2 ]; then ok "split reaches every arm over $n identities: $spread"; else bad "only one arm over $n identities ($spread): is the rollout on?"; fi
 else
