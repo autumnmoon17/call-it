@@ -194,6 +194,7 @@ svg.interval .end-label { fill: var(--text); font: 700 14px var(--font-mono); }
 /* Results */
 .results { padding-top: 24px; }
 .score { font-size: clamp(32px, 6vw, 52px); margin: 0 0 24px; }
+.group { margin: -12px 0 24px; color: #cfd4df; }
 .review { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; }
 .review li {
   background: var(--surface);

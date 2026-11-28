@@ -1,13 +1,29 @@
 # Call It
 
 **Can you call an A/B test?** A 60-second game, a Flagsmith experiment on how experiment results should be shown,
-and the Agent Skill that ran that experiment end to end with the Flagsmith CLI.
+and an Agent Skill that ran that experiment end to end with the Flagsmith CLI.
 
 **[Play the game](https://autumnmoon17.github.io/call-it/)** · [Demo video](#demo-video) ·
 [The experiment](#the-experiment-track-1) · [The Agent Skill](#the-agent-skill-tracks-2-and-4) ·
-[What we found in Flagsmith](docs/flagsmith-findings.md)
+[What we found in Flagsmith](docs/flagsmith-findings.md) · [For judges](#for-judges)
 
 Built for Toggle Wars (WeMakeDevs × Flagsmith), 26 to 29 November 2026. Entered in Tracks 1, 2 and 4.
+
+![One Flagsmith flag, two ways to show the same result](docs/img/formats.png)
+
+## At a glance
+
+- **The game.** Four A/B test results. For each one you choose *ship it*, *keep testing* or *keep control*.
+- **The experiment.** One Flagsmith multivariate flag shows every result either *number first* (chance to win as the
+  headline) or *interval first* (the 95% interval, drawn against zero). With 890 scripted players, the share who chose
+  *keep testing* on a tempting, inconclusive result went from 37.2% to 62.8%. That effect was planted by the
+  simulation's pre-registered model, so the run shows the pipeline reads a known effect back correctly. It does not
+  show how real people behave.
+- **The skill.** `flagsmith-experiment` takes a coding agent from a question to a rolled-out winner with the Flagsmith
+  CLI, and stops for a human four times. It set up and ran the experiment above, and was run again on a second app
+  with a smaller model.
+- **What we found on the way.** Three things in Flagsmith Experimentation, with evidence, and how the skill handles
+  each. The first one is the reason this project exists.
 
 ## Why this exists
 
@@ -15,79 +31,80 @@ This is the results page of one of our experiments. Flagsmith says there is a wi
 
 ![Flagsmith: 95% Winner Probability Confirmed. Consider rolling out b to all users.](docs/img/flagsmith-aa-banner.png)
 
-Read the hypothesis line above the banner. This is an A/A test: both arms see exactly the same game, and the +16.4%
-is noise. The honest answer is on the same page, one scroll down, in the interval: −3.5% to +36.3%, with zero inside.
+Read the hypothesis line above the banner. It is an A/A test, the calibration Flagsmith's own guide recommends: both
+arms see exactly the same game, and the +16.4% is noise. The chance behind the "95%" is 94.6%. We ran a second
+identical-arms test to see what the page says at an unremarkable chance:
+
+![Flagsmith: Control is the winner, with 54% probability. Consider rolling out Control to all users.](docs/img/flagsmith-probe-banner.png)
+
+To Flagsmith's credit, the honest answer is on the same page both times, one scroll down, in the 95% credible interval.
+In the A/A test it runs from −3.5% to +36.3%, with zero inside. The banner is just louder.
 
 ![The same page: the 95% credible interval crosses zero](docs/img/flagsmith-aa-analysis.png)
 
-Nothing is broken here. A 95% threshold is crossed by noise about one time in twenty, and this was our one A/A run.
-But it shows where A/B tests really fail. They rarely fail in the code. They fail at the call, when someone reads
-the big green number and ships. So we built three things:
-
-| | What | Where |
-| --- | --- | --- |
-| 1 | **Call It**, a 60-second game: four experiment results, three calls (*ship it*, *keep testing*, *keep control*) | [`index.html`](index.html), [`assets/`](assets) |
-| 2 | **An experiment** on the game itself, run with Flagsmith Experimentation: does leading with the interval help people make the right call? | [`experiment.md`](experiment.md) |
-| 3 | **`flagsmith-experiment`**, an Agent Skill that takes a coding agent from a question to a rolled-out winner with the Flagsmith CLI, and stops for a human before every step that touches users | [`skills/flagsmith-experiment/`](skills/flagsmith-experiment) |
+That is where A/B tests really fail. Rarely in the code. At the call, when someone reads the headline and ships. So
+this project is a game that trains the call, an experiment on whether showing the interval first changes it, and a
+skill that makes an agent read results that way.
 
 ## The experiment (Track 1)
 
-**Hypothesis.** Showing a result *interval first* (the 95% credible interval drawn against zero, then the chance as a
-frequency) instead of *number first* (chance to win and lift as big tiles, the interval in small print) raises the
-share of players who hold off on a tempting, inconclusive result, without making them too timid to ship a true winner.
+**Hypothesis.** Showing a result *interval first* instead of *number first* raises the share of players who choose
+*keep testing* on a tempting, inconclusive result, without lowering the share who ship a true winner.
 
-**Versions behind a flag.** One multivariate Flagsmith flag, `result_card`, created multivariate from the start with a
-keyed variation. Control is `number_first`, the variant is `interval_first`, split 50/50. Both versions carry exactly
-the same numbers.
+**Versions behind a flag.** One multivariate flag, `result_card`, created multivariate from the start with a keyed
+variation. Control is `number_first`, the variant is `interval_first`, split 50/50. Both carry the same numbers.
 
-**Metrics from real events.** Each is sent by the game at the moment of the decision, through the Flagsmith SDK.
+**Metrics from real events.** The game sends each one through the Flagsmith SDK at the moment of the decision.
 
 | Role | Event | What it means |
 | --- | --- | --- |
-| Primary | `held_on_inconclusive` | chose *Keep testing* on the first card, an 84% chance whose interval runs from −14.7% to +45.5% |
-| Guardrail | `shipped_true_winner` | chose *Ship it* on the second card, a 99.9% chance with the interval clear of zero |
+| Primary | `held_on_inconclusive` | chose *Keep testing* on the first card: an 84% chance whose interval runs from −14.7% to +45.5% |
+| Guardrail | `shipped_true_winner` | chose *Ship it* on the second card: a 99.9% chance, interval clear of zero |
 | Secondary | `game_completed`, `calls_correct` | finished all four cards; right calls out of four |
 
-**Pre-registered.** The hypothesis, the metrics, the stopping rule (400 identities per arm, then one reading), the
-decision rule and the model the simulated players follow were committed in [`experiment.md`](experiment.md) before the
-experiment started. The git history shows the order.
+**Pre-registered.** The hypothesis, metrics, stopping rule (400 identities per arm, then one reading), decision rule
+and the model the scripted players follow were committed in [`experiment.md`](experiment.md) before the experiment
+started. Nothing above its results line has changed since (`git log -p experiment.md`).
 
 ### Result
 
-890 simulated players, on the live site, through the real SDK. Read interval first:
+890 scripted players, on the live site, through the real SDK:
 
-| | number_first | interval_first | 95% credible interval of the lift | Chance to beat control |
+| | number_first | interval_first | Lift, 95% credible interval | Chance to beat control |
 | --- | --- | --- | --- | --- |
 | Players enrolled | 430 | 460 | | |
-| **Primary:** held off on the inconclusive result | 37.2% | 62.8% | **+44.9% to +92.8%** | >99.9% |
+| **Primary:** chose *keep testing* on the inconclusive result | 37.2% | 62.8% | **+44.9% to +92.8%** | >99.9% |
 | **Guardrail:** shipped the true winner | 72.1% | 69.1% | **−12.2% to +4.0%** | 16.1% |
 | Completed the game | 92.1% | 91.3% | −4.8% to +3.1% | 33.4% |
 | Right calls out of four (mean) | 2.11 | 2.54 | +12.6% to +28.1% | >99.9% |
 
-- **Primary.** The real effect is somewhere between +44.9% and +92.8%. Zero is far outside that range.
-- **Guardrail.** Between −12.2% and +4.0%, so zero is inside. No harm is shown, but a drop of up to 12% in shipping
-  true winners is not ruled out. Pinning that to about ±4% would take roughly four times the traffic.
+- **Primary.** With 95% credibility the lift is between +44.9% and +92.8%: 25.6 points more players held off. Zero is
+  far outside the interval.
+- **Guardrail.** Between −12.2% and +4.0%, leaning negative: the best guess is a 4% drop in shipping true winners, and
+  the data cannot rule out 12%. That is a cost to weigh, not a clean pass. Pinning it to about ±4% would take roughly
+  four times the traffic.
 - **Split.** 430 / 460 against a configured 50 / 50 is healthy (chi-squared 1.01, against 10.83 for a mismatch).
-- **Decision, by the rule fixed before launch: ship `interval_first`.**
+- **Decision, by the rule fixed before launch: ship `interval_first`**, with the guardrail trade-off stated.
+  <!-- ROLLOUT -->The roll-out itself waits at the skill's last human gate.
 
 ![Flagsmith's analysis of the experiment](docs/img/flagsmith-experiment-analysis.png)
 
-### Can the numbers be trusted?
+### What is real here, and what is not
 
-- **Our own log agrees with Flagsmith, to the decimal.** The simulation logs every player. Recomputing the statistics
-  from that log with Flagsmith's published formula ([`sim/tally.py`](sim/tally.py)) gives the same rates, lifts,
-  intervals and chances for all four metrics.
-- **Every event arrived.** The log predicts 3,599 events plus one test event. Flagsmith's warehouse holds 3,600.
-- **Noise does not look like this.** The A/A run at the top of this page, on the same pipeline with 884 players, gave
-  an interval of −3.5% to +36.3%. By our rule that is inconclusive. The experiment's interval starts at +44.9%.
-
-### What it does not show
-
-The players were simulated. Their decisions follow a model written down before the run, and that model assumes a
-larger interval gets read more often. So this run shows that the pipeline measures a known effect correctly and reads
-a small, uncertain one honestly. It does not show how real people decide. That question needs real players, with
-the same flag, metrics and rule, in their own Flagsmith environment.
-<!-- REAL-PLAYERS -->
+- **Not real: the players' decisions.** They follow a model written down before the run, and that model makes
+  interval-first players read the interval more often. So the primary result could not have come out otherwise: it is
+  an input, played back. The model also contains a small real cost on the guardrail (about 74% against 71%), which
+  this run saw only as a hint.
+- **Real: everything Flagsmith did.** The flag, the 50/50 split, each exposure and event (headless browsers on the
+  live site, the real SDK), the statistics and the decision rule. Recomputing from our own player logs with
+  Flagsmith's published formula ([`sim/tally.py`](sim/tally.py), logs in [`sim/logs/`](sim/logs)) gives the same
+  figures as Flagsmith for all four metrics, and the event totals match: 3,599 predicted plus one test event,
+  3,600 in the warehouse.
+- **Real: the A/A result.** Nobody designed that one. Noise took the chance to 94.6% on the primary metric and 96.2%
+  on another, with every interval including zero.
+- **Next: real players.** How people decide needs people. The same flag, metrics and rule are ready for the live game
+  in its own Flagsmith environment.
+  <!-- REAL-PLAYERS -->
 
 ## The Agent Skill (Tracks 2 and 4)
 
@@ -96,29 +113,32 @@ and two scripts. It takes a coding agent through a whole Flagsmith job with the 
 
 `context → design → flag, metrics, 0% draft → instrument → wiring check → start → watch → call → roll out`
 
-**A human approves every step that changes what users see.** The skill has four STOP gates: the design, the code
-diff, the start and the roll-out. At each one the agent states exactly what will change and waits for a yes.
+**A human approves every step that changes what users see.** Four STOP gates: the design, the code diff, the start
+and the roll-out. At each one the agent states exactly what will change and waits for a yes.
 
-**It ran the experiment in this repository.** The commit that wires Flagsmith into
-[`assets/experiment.js`](assets/experiment.js) is the skill's code-diff gate, approved by a human. The whole run, with
-every command and every gate, is in [`docs/skill-run.md`](docs/skill-run.md).
+**Two recorded runs.**
+
+| Run | App | Model | Gates answered by | Context added | Output | Requests / tool calls |
+| --- | --- | --- | --- | --- | --- | --- |
+| [`docs/skill-run.md`](docs/skill-run.md) | this game (design to the roll-out gate) | claude-sonnet-5-5 | a person | 22,292 tokens | 7,377 | 19 / 14 |
+| [`docs/skill-run-example.md`](docs/skill-run-example.md) | [`examples/pricing-cta`](examples/pricing-cta), all nine phases including the roll-out | claude-haiku-5-5 | the operator session (a sandbox test) | 30,914 tokens | 16,738 | 24 / 19 |
+
+"Context added" is everything the skill and its run put into the agent's context after the harness's own system
+prompt and tool definitions (about 75,000 tokens, present before the skill loads). The skill itself is about 1,900
+tokens of `SKILL.md`. Agent working time was about 6 minutes for the first run and 9.5 minutes for the second. We did
+not time a person doing the same by hand, so we claim no ratio.
 
 **What it does that a setup script does not:**
 
-- **Writes the design down first**: hypothesis, guardrail and stopping rule, before any data exists.
-- **Keeps drafts at 0% rollout.** In Flagsmith a draft experiment above 0% already serves its variants, so the skill
-  raises the rollout only at the approved start.
-- **Proves the wiring** before real users arrive: multivariate from the start, every variation keyed, stable
+- **Confirms the design first**: hypothesis, guardrail and stopping rule, before any data exists.
+- **Keeps drafts at 0% rollout**, because a draft experiment above 0% already serves its variants.
+- **Checks the wiring** before real users arrive: multivariate from the start, every variation keyed, stable
   assignment, both arms reached, events landing.
 - **Checks the split itself** when Flagsmith returns no sample-ratio value.
 - **Reads every metric**, including guardrails, which the dashboard's analysis table does not list.
-- **Calls a win only when the chance is above 95% and the interval is clear of zero**, and writes the readout interval
-  first: the format this experiment tested.
+- **Calls a win only when the 95% interval is clear of zero**, and writes the readout interval first.
 
-**Token count for the recorded run** (design to the roll-out gate, model `claude-sonnet-5-5`): 22,292 tokens added to
-the agent's context, 7,377 output tokens, 19 model requests, 14 tool calls. The method is in
-[`docs/skill-run.md`](docs/skill-run.md). Reads go through `--jq`, and `scripts/status.sh` turns an experiment into
-ten lines:
+`scripts/status.sh` turns an experiment into ten lines. This is its current output for the experiment above:
 
 ```text
 Result card format · running · rollout 100%
@@ -133,25 +153,43 @@ split: control 430 / interval_first 460 · SRM ok (chi2 1.01 < 10.828, local che
 `~/.claude/skills/`), run `flagsmith init` in your repository, and ask: "A/B test the checkout button copy with
 Flagsmith."
 
+## What we found in Flagsmith
+
+Experimentation is in beta, and running it for real turned up three things. Each has evidence and reproduction steps
+in [`docs/flagsmith-findings.md`](docs/flagsmith-findings.md), and the skill handles all three.
+
+1. **The recommendation banner has no threshold.** It names whichever arm is ahead as the winner, at 54% as at 95%.
+2. **A draft experiment above 0% rollout already serves its variants**, before it is started.
+3. **The sample-ratio check is skipped** when variants have weight 0, which is how the docs set a flag up.
+
 ## How Flagsmith is used
 
-- **Feature flags:** one multivariate flag (`result_card`) decides the card format for every player; an A/A flag
+- **Feature flags:** one multivariate flag (`result_card`) decides the card format for every player. An A/A flag
   (`aa_noop`) calibrates the pipeline.
-- **Experimentation:** experiments, metrics, exposures, the managed warehouse and the Bayesian results, in three
-  environments (Simulation, Development for the A/A run, Production for real players).
+- **Experimentation:** experiments, metrics, exposures, the managed warehouse and the Bayesian results, in separate
+  environments for scripted players, calibration and real players.
 - **SDK events:** the JavaScript SDK's `getExperimentFlag` records the exposure where the first card is shown, and
   `trackEvent` sends each decision.
 - **CLI and API:** the skill drives everything through `flagsmith` (flags, variations, evaluations) and
   `flagsmith api` (metrics, experiments, results, roll-out).
-- **Roll-out:** the experiment ends with `complete`, which serves the winner through the same flag.
 
-Remove Flagsmith and nothing here works: the split, the measurement, the decision and the roll-out all run on it.
+Take Flagsmith away and the game still plays, but there is no experiment: nothing is split, measured, decided or
+rolled out.
 
-## What we found in Flagsmith
+## For judges
 
-Three things, with evidence and reproduction steps, in [`docs/flagsmith-findings.md`](docs/flagsmith-findings.md):
-noise can earn the winner banner while the interval crosses zero; a draft experiment already serves its variants; and
-the sample-ratio check is skipped for flags set up the documented way. The skill handles all three.
+| Track | What you look for | Where it is |
+| --- | --- | --- |
+| 1 | A clear hypothesis | [`experiment.md`](experiment.md), committed before the experiment started |
+| 1 | Versions behind a flag | flag `result_card`; [`assets/experiment.js`](assets/experiment.js), [`assets/render.js`](assets/render.js) |
+| 1 | A metric from real events | [`assets/app.js`](assets/app.js) (`makeCall`), sent with the SDK's `trackEvent` |
+| 1 | Results you can explain | [Result](#result) and [what is real](#what-is-real-here-and-what-is-not) above; the A/A calibration in `experiment.md` |
+| 2 | Uses the CLI, API or MCP | the CLI and `flagsmith api`; [`SKILL.md`](skills/flagsmith-experiment/SKILL.md) |
+| 2 | A human approves changes | four STOP gates; every approval is in [`docs/skill-run.md`](docs/skill-run.md) |
+| 2 | Saves real time, clear output | the two recorded runs above; `scripts/status.sh` |
+| 4 | A complete workflow with the CLI | nine phases, design to roll-out and clean-up |
+| 4 | Safe around production | gates, 0% drafts, Production's name typed back, no credentials printed |
+| 4 | Token count | the table of recorded runs above, method in `docs/skill-run.md` |
 
 ## Run it yourself
 
@@ -160,10 +198,12 @@ the sample-ratio check is skipped for flags set up the documented way. The skill
 python -m http.server 5191
 # open http://localhost:5191/?format=interval_first   (previews a format, records nothing)
 
-# simulated players (Node 20+, Chrome installed)
+# scripted players (Node 20+, Chrome installed)
 cd sim && npm install
 node run.mjs --url http://localhost:5191/ --players 20 --params env=dev
-python tally.py out/*.jsonl          # our own statistics, to compare with Flagsmith's
+
+# our own statistics from the experiment's logs, to compare with Flagsmith's
+python tally.py logs/sim-smoke-seed7.jsonl logs/sim-main-seed42.jsonl
 ```
 
 To point it at your own Flagsmith project: put your client-side environment keys in
@@ -176,8 +216,9 @@ a local file the CLI reads.
 | `index.html`, `assets/` | the game: `cards.js` (the four results), `render.js` (the two formats), `experiment.js` (the Flagsmith seam) |
 | `experiment.md` | the pre-registration, and the results below its line |
 | `skills/flagsmith-experiment/` | the Agent Skill |
-| `sim/` | simulated players (`run.mjs`) and our own tally (`tally.py`) |
-| `docs/` | the skill's recorded run, the Flagsmith findings, screenshots |
+| `sim/` | scripted players (`run.mjs`), their logs and our own tally (`tally.py`) |
+| `examples/pricing-cta/` | a second, one-button app the skill was run on |
+| `docs/` | the skill's two recorded runs, the Flagsmith findings, screenshots |
 | `tools/flagsmith_card_stats.py` | computes the numbers on the game's cards with Flagsmith's formula |
 
 ## Demo video
@@ -187,8 +228,8 @@ a local file the CLI reads.
 ## How this was built
 
 Built by Sharath Chandra during Toggle Wars with Claude Code as the coding agent. The agent wrote most of the code and
-ran the commands; a human chose the idea, approved each gate of the experiment and is accountable for every claim here.
-The video's narration is an AI voice.
+ran the commands. A person approved the plan, signed off on each gate of the main experiment and is accountable for every
+claim here. The video's narration is an AI voice.
 
 ## License
 

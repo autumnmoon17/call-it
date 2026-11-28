@@ -85,7 +85,7 @@ function intervalSvg(card) {
 }
 
 export function renderIntervalFirst(card, index, total) {
-  // A natural frequency: out of 100 replays, or out of 1,000 when the chance has a decimal (99.9% -> 999).
+  // The chance as a frequency: out of 100, or out of 1,000 when it has a decimal (99.9% -> 999 in 1,000).
   const of = Number.isInteger(card.chance) ? 100 : 1000;
   const wins = Math.round((card.chance / 100) * of);
   const fmt = (n) => n.toLocaleString('en-US');
@@ -95,8 +95,8 @@ export function renderIntervalFirst(card, index, total) {
       <p class="headline" data-salience="primary">The real effect is somewhere between
         <strong>${pct(card.ci[0])}</strong> and <strong>${pct(card.ci[1])}</strong>.</p>
       ${intervalSvg(card)}
-      <p class="replays">The variant came out ahead in <strong>${fmt(wins)} of ${fmt(of)}</strong> simulated replays,
-        and behind in ${fmt(of - wins)}.</p>
+      <p class="replays">About <strong>${fmt(wins)} chances in ${fmt(of)}</strong> that the variant is better,
+        ${fmt(of - wins)} that it is worse.</p>
       ${armsRow(card, true)}
     </article>`;
 }

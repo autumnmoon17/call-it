@@ -119,6 +119,8 @@ async function finish() {
     <section class="results">
       <p class="eyebrow">Your score</p>
       <h1 class="score">${correct} of ${CARDS.length} called right</h1>
+      <p class="group">You were part of a live experiment: your results were shown <strong>${formatName}</strong>.
+        <a href="#behind">What that means</a></p>
       <ol class="review">
         ${CARDS.map((card, i) => {
           const ok = state.calls[i] === card.right;
@@ -141,7 +143,7 @@ async function finish() {
           <li><strong>Keep testing</strong> whenever the interval crosses zero, however good the headline number looks.</li>
         </ul>
       </div>
-      <div class="behind">
+      <div class="behind" id="behind">
         <h2>Behind the scenes</h2>
         <p>Half of all players see results <em>number first</em> (chance to win and lift up top), half see them
           <em>interval first</em> (the range of plausible effects, drawn against zero). You saw <strong>${formatName}</strong>.

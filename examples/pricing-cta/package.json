@@ -1,0 +1,9 @@
+{
+  "name": "pricing-cta-example",
+  "private": true,
+  "type": "module",
+  "description": "A one-button page for trying the flagsmith-experiment skill.",
+  "dependencies": {
+    "@flagsmith/nodejs": "^9.1.0"
+  }
+}

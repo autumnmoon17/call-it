@@ -9,3 +9,4 @@ sim/out/
 .DS_Store
 Thumbs.db
 .claude/
+sim/logs/tally.json

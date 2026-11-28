@@ -81,67 +81,90 @@ separately.
 
 ## Results
 
-Added 28 Nov 2026, after the run. Nothing above the line was changed.
+Added on 28 and 29 Nov 2026, after the run. Nothing above the line was changed.
 
-**Result card format · Simulation environment · 890 simulated players · experiment 942**
+**Result card format · Simulation environment · 890 scripted players · experiment 942**
 
 | | number_first (control) | interval_first | Lift | 95% credible interval | Chance to beat control |
 | --- | --- | --- | --- | --- | --- |
 | Players enrolled | 430 | 460 | | | |
-| **Primary:** held off on the inconclusive result | 160 (37.2%) | 289 (62.8%) | +68.8% | **+44.9% to +92.8%** | >99.9% |
+| **Primary:** chose *keep testing* on the inconclusive result | 160 (37.2%) | 289 (62.8%) | +68.8% | **+44.9% to +92.8%** | >99.9% |
 | **Guardrail:** shipped the true winner | 310 (72.1%) | 318 (69.1%) | −4.1% | **−12.2% to +4.0%** | 16.1% |
 | Completed the game | 396 (92.1%) | 420 (91.3%) | −0.9% | −4.8% to +3.1% | 33.4% |
 | Right calls out of four (mean) | 2.11 | 2.54 | +20.4% | +12.6% to +28.1% | >99.9% |
 
 Read interval first:
 
-- **Primary.** The real effect is somewhere between +44.9% and +92.8%. Zero is far outside that range. Interval-first
-  cards moved the share of players who held off on the tempting, inconclusive result from 37% to 63%.
-- **Guardrail.** Between −12.2% and +4.0%, so zero is inside the range. No harm is shown, but a drop of up to 12% in
-  shipping true winners is not ruled out. Pinning it to about ±4% would take roughly four times the traffic (around
-  1,800 players per arm).
+- **Primary.** With 95% credibility the lift is between +44.9% and +92.8%. In absolute terms, 25.6 points more
+  players chose *keep testing* (37.2% to 62.8%). Zero is far outside the interval.
+- **Guardrail.** Between −12.2% and +4.0%, best guess −4.1%. Zero is inside the interval, so harm is not shown. But
+  the chance that the variant is at least as good is only 16%, so the data lean towards a small cost in shipping true
+  winners. Pinning it to about ±4% would take roughly four times the traffic (around 1,800 players per arm).
 - **Split.** 430 / 460 against a configured 50 / 50: chi-squared 1.01, well under the 10.83 that would signal a sample
-  ratio mismatch at p < 0.001. (Flagsmith returned no SRM value for this experiment; see the README for why. The check
-  above is ours.)
-- **Stopping rule.** Both arms passed 400, results were refreshed once, at 17:42 UTC on 28 Nov, and the decision was
-  made on that one reading.
+  ratio mismatch at p < 0.001.
+- **Stopping rule.** Both arms passed 400. The results were refreshed once, at 17:42 UTC on 28 Nov, and the decision
+  was made on that reading.
 
-**Decision, by the rule fixed before launch: ship `interval_first`.** The primary's chance is above 95%, its interval
-is entirely above zero, the guardrail's interval does not sit entirely below zero, and the split is healthy.
+**Decision, by the rule fixed before launch: ship `interval_first`, with the guardrail trade-off stated.**
+
+### Deviations from the pre-registration
+
+- The 890 players include a 10-player smoke run (seed 7) made on the live site just before the 880-player run
+  (seed 42), to check that events arrived. Same model, same code.
+- The rule says not to act if Flagsmith raises a sample ratio mismatch warning. Flagsmith returned no sample-ratio
+  value for this experiment (see `docs/flagsmith-findings.md`), so the check above is our own chi-squared test against
+  the configured split.
+- After the run, the second line of the interval-first card was reworded from "came out ahead in 84 of 100 simulated
+  replays" to "about 84 chances in 100 that the variant is better", because the chance is a probability, not a count
+  of replays. Scripted players do not read copy, so the run is unaffected. Real players see the new wording.
 
 ### Did Flagsmith count what happened?
 
-The simulation writes its own log of every player. Recomputing the statistics from that log with Flagsmith's published
-formula ([`sim/tally.py`](sim/tally.py)) gives the same figures to the decimal, for all four metrics. The event count
-also reconciles exactly: the log predicts 3,599 events (890 exposures, 449 + 628 + 816 conversions, 816 values) plus one
-warehouse test event, and Flagsmith's warehouse holds 3,600.
+The simulation writes its own log of every player ([`sim/logs/`](sim/logs)). Recomputing the statistics from that log
+with Flagsmith's published formula ([`sim/tally.py`](sim/tally.py)) gives the same rates, lifts, intervals and chances
+as Flagsmith's API for all four metrics. The event totals also match: the log predicts 3,599 events (890 exposures,
+449 + 628 + 816 conversions, 816 values) plus one warehouse test event, and Flagsmith's warehouse holds 3,600.
 
 ### Calibration: an A/A run
 
-Run after the main experiment, on 28 Nov 2026, and not part of the pre-registration. Same pipeline, 884 simulated
+Run after the main experiment, on 28 Nov 2026, and not part of the pre-registration. Same pipeline, 884 scripted
 players with the same decision model, in the Development environment (experiment 1752). The flag `aa_noop` splits
 players 50/50 into two arms that see exactly the same game, so the true difference is zero.
 
 | | control | b | Lift | 95% credible interval | Chance to beat control |
 | --- | --- | --- | --- | --- | --- |
 | Players enrolled | 425 | 459 | | | |
-| Held off on the inconclusive result | 148 (34.8%) | 186 (40.5%) | +16.4% | −3.5% to +36.3% | 94.6% |
+| Chose *keep testing* on the inconclusive result | 148 (34.8%) | 186 (40.5%) | +16.4% | −3.5% to +36.3% | 94.6% |
 | Shipped the true winner | 315 (74.1%) | 342 (74.5%) | +0.5% | −7.3% to +8.3% | 55.3% |
 | Completed the game | 382 (89.9%) | 416 (90.6%) | +0.8% | −3.5% to +5.2% | 64.5% |
 | Right calls out of four (mean) | 2.08 | 2.22 | +6.7% | −0.7% to +14.2% | 96.2% |
 
-Noise alone produced a 94.6% chance on the primary metric, which the dashboard shows as "95% Winner Probability
-Confirmed", and 96.2% on another metric. Every interval includes zero. By the decision rule above (chance over 95%
-and the interval clear of zero) all four are inconclusive, which is the right answer for two identical arms. One
-metric in four crossing 95% by chance is unremarkable, and that is the point: the chance alone is not a verdict.
+Noise alone took the chance to 94.6% on the primary metric and to 96.2% on another. Every interval includes zero. The
+results page showed "95% Winner Probability Confirmed … Consider rolling out b to all users"; its banner has no
+threshold (see `docs/flagsmith-findings.md`). By the decision rule above all four metrics are inconclusive, which is
+the right answer for two identical arms. This is not a rare accident: in an A/A test any one metric passes 95% about
+one time in twenty per look, and with four correlated metrics one of them does in roughly one run in seven.
 
 ### What this does and does not show
 
-All 890 players were simulated with the decision model written above, before the run. That model assumes interval-first
-cards get the interval read more often, and it contains a small real cost: a player who studies the interval sometimes
-overthinks a clear winner. The model's own expected rates were about 38% against 65% on the primary and 74% against 71%
-on the guardrail. The experiment recovered both, the large effect clearly and the small one only as a hint.
+All 890 players were scripted with the decision model written above the line, before the run. That model makes
+interval-first players read the interval more often, so the primary result is an input, played back. Rerunning the
+model ([`sim/model_power.py`](sim/model_power.py), 4,000 reruns at this size) the primary wins every time. The
+hypothesis guessed "about 45% to about 60%"; the model's own expected rates are 38.3% against 65.2%, and the run
+recovered them (37.2% and 62.8%).
+
+The model also contains a small real cost on the guardrail, 74.1% against 71.1%. The rule only blocks proven harm, so
+across reruns it ships 82% of the time and catches that cost in 18%. This run was one of the 82%. "Right calls out of
+four" is scored by the rule the variant teaches and includes the first card, so part of its lift is the primary
+metric counted again.
 
 So this run shows that the whole pipeline (flag, split, exposures, events, statistics, decision rule) measures a known
-effect correctly and reads a small, uncertain one honestly. It does not show how real people behave. That question is
-left to the real-player experiment on the live site, which uses the same flag, metrics and rule.
+effect correctly, and it shows how a lenient guardrail rule behaves. It does not show how real people decide. That
+question is left to the real-player experiment on the live site, which uses the same flag and metrics.
+
+### What we would change
+
+- **Give the guardrail a margin.** "Passes unless harm is proven" lets a likely cost through. For real players the
+  guardrail passes only if the lower end of its interval is above −10%.
+- **Say the win rule as one condition.** With this engine the 95% interval clears zero exactly when the chance passes
+  97.5%, so "chance above 95% and interval clear of zero" is simply "the interval clears zero".

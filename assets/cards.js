@@ -24,7 +24,7 @@ export const CARDS = [
     ci: [-14.7, 45.5],
     chance: 84,
     right: 'keep_testing',
-    why: 'An 84% chance sounds strong, but the interval runs from −14.7% to +45.5%, so the change could still be costing you purchases. Flagsmith only calls a winner at 95%, with the interval clear of zero.',
+    why: 'An 84% chance sounds strong, but the interval runs from −14.7% to +45.5%, so the change could still be costing you purchases. Wait until the whole interval is above zero.',
   },
   {
     id: 'onboarding_checklist',

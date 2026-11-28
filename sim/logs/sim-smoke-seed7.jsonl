@@ -1,0 +1,10 @@
+{"run":"sim-smoke-seed7","index":1,"literacy":0.558,"calls":["keep_testing","ship","ship","keep_control"],"completed":true,"format":"number_first","player":"sim_fe1cc72e-0178-4555-b0bd-a49d4e6c5365"}
+{"run":"sim-smoke-seed7","index":0,"literacy":0.505,"calls":["keep_testing","ship","keep_testing","keep_control"],"completed":true,"format":"interval_first","player":"sim_44253f19-e874-4ab1-9dde-e1d4bed9a217"}
+{"run":"sim-smoke-seed7","index":2,"literacy":0.408,"calls":["keep_control","ship","ship","keep_control"],"completed":true,"format":"number_first","player":"sim_d3c5ac03-8c6a-413c-8ae3-65f392ab77b2"}
+{"run":"sim-smoke-seed7","index":3,"literacy":0.601,"calls":["keep_testing","ship","keep_testing","keep_control"],"completed":true,"format":"interval_first","player":"sim_6dfdaabc-3d42-42df-bfeb-af2b2890d0a0"}
+{"run":"sim-smoke-seed7","index":4,"literacy":0.678,"calls":["keep_testing","keep_control","keep_testing","keep_control"],"completed":true,"format":"interval_first","player":"sim_47b1ef5d-9014-49c0-973d-2de52cec5275"}
+{"run":"sim-smoke-seed7","index":5,"literacy":0.254,"calls":["keep_testing","keep_testing","keep_testing","keep_control"],"completed":true,"format":"interval_first","player":"sim_04ef5ff0-61a9-4812-8c2c-69f554ee2041"}
+{"run":"sim-smoke-seed7","index":6,"literacy":0.526,"calls":["ship","ship","keep_testing","keep_control"],"completed":true,"format":"number_first","player":"sim_e882bdbf-a91c-43d9-a8a7-c0b965f108ed"}
+{"run":"sim-smoke-seed7","index":7,"literacy":0.661,"calls":["keep_testing","ship","keep_testing","keep_control"],"completed":true,"format":"interval_first","player":"sim_4acaa1d7-4c2d-4d4f-86ad-626b9085de72"}
+{"run":"sim-smoke-seed7","index":9,"literacy":0.327,"calls":["keep_control","ship","keep_testing","keep_control"],"completed":true,"format":"number_first","player":"sim_f8a59e7c-3df7-4ca9-b1fa-dd9d5498c08a"}
+{"run":"sim-smoke-seed7","index":8,"literacy":0.324,"calls":["ship","ship","keep_testing","keep_control"],"completed":true,"format":"number_first","player":"sim_172949dc-a1eb-4cc0-9d14-ebfc72470da4"}

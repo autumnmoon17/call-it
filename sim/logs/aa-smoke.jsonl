@@ -1,0 +1,4 @@
+{"run":"aa-smoke","index":1,"literacy":0.138,"calls":["keep_testing","keep_control","keep_control","keep_control"],"completed":true,"format":"number_first","player":"sim_843ba7fe-9a91-4950-8e3b-6e2692561526"}
+{"run":"aa-smoke","index":0,"literacy":0.596,"calls":["ship","ship","keep_testing","keep_control"],"completed":true,"format":"number_first","player":"sim_2af6fae8-9f28-46c5-bbff-5abf1e7076ad"}
+{"run":"aa-smoke","index":2,"literacy":0.738,"calls":["keep_testing","keep_control","keep_testing","keep_control"],"completed":true,"format":"number_first","player":"sim_0ea42b94-5947-4331-a638-28404d379c2b"}
+{"run":"aa-smoke","index":3,"literacy":0.306,"calls":["keep_control","ship","keep_testing","ship"],"completed":true,"format":"number_first","player":"sim_59c6330f-39e9-4e57-95c9-25ca4a95e959"}

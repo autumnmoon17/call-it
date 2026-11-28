@@ -4,7 +4,7 @@ Reads the JSON-lines logs written by run.mjs and recomputes, per metric, what Fl
 relative lift, a 95% credible interval and the chance to beat control (delta-method normal approximation, the
 formula in Flagsmith's open-source api/experimentation/stats.py), plus the sample-ratio-mismatch p-value.
 
-Usage: python tally.py out/sim-smoke-seed7.jsonl out/sim-main-seed42.jsonl
+Usage: python tally.py logs/sim-smoke-seed7.jsonl logs/sim-main-seed42.jsonl
 """
 import json
 import math
@@ -80,4 +80,5 @@ for name, (c, t) in metrics.items():
     scale = 1 if name == "calls_correct" else 100
     print(f"{name:22} control {sum(c):>5}/{nc} ({m['control'] * scale:.1f}{unit})  variant {sum(t):>5}/{nt} ({m['variant'] * scale:.1f}{unit})  "
           f"lift {m['lift'] * 100:+.1f}%  95% CI [{m['ci'][0] * 100:+.1f}%, {m['ci'][1] * 100:+.1f}%]  chance {m['chance'] * 100:.1f}%")
-json.dump(out, open("out/tally.json", "w"), indent=1)
+import os
+json.dump(out, open(os.path.join(os.path.dirname(sys.argv[1]) or ".", "tally.json"), "w"), indent=1)
