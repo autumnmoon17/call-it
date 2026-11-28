@@ -105,7 +105,8 @@ started. Nothing above its results line has changed since (`git log -p experimen
 - **Real: the A/A result.** Nobody designed that one. Noise took the chance to 94.6% on the primary metric and 96.2%
   on another, with every interval including zero.
 - **Next: real players.** How people decide needs people. The same flag, metrics and rule are ready for the live game
-  in its own Flagsmith environment.
+  in its own Flagsmith environment. The design is written down, with a guardrail margin this time, and waits for a
+  human to start it: [`experiment-real-players.md`](experiment-real-players.md).
   <!-- REAL-PLAYERS -->
 
 ## The Agent Skill (Tracks 2 and 4)
@@ -248,6 +249,7 @@ a local file the CLI reads.
 ## Demo video
 
 <!-- VIDEO -->
+*The 2 min 45 s demo is linked here once it is uploaded on submission day.*
 
 ## How this was built
 
