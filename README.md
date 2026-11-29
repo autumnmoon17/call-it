@@ -113,8 +113,8 @@ started. Nothing above its results line has changed since (`git log -p experimen
 - **Now running on real players.** How people decide needs people, so the same flag and metrics are live in the
   game's Production environment since 29 November, 11:08 IST (Flagsmith experiment 2074), with a guardrail margin
   this time. The design was written down before the start: [`experiment-real-players.md`](experiment-real-players.md).
-  <!-- REAL-PLAYERS --> No reading yet. The first count will be reported here, as "not a call yet" until the
-  stopping rule is met.
+  <!-- REAL-PLAYERS --> First reading, 29 November, 12:41 IST: two real players enrolled, both in the
+  control arm. That is not a call and nowhere near one: the stopping rule is 400 per arm or 14 days.
 
 ## The Agent Skill (Tracks 2 and 4)
 
