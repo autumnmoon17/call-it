@@ -108,10 +108,11 @@ started. Nothing above its results line has changed since (`git log -p experimen
   3,600 in the warehouse.
 - **Real: the A/A result.** Nobody designed that one. Noise took the chance to 94.6% on the primary metric and 96.2%
   on another, with every interval including zero.
-- **Next: real players.** How people decide needs people. The same flag, metrics and rule are ready for the live game
-  in its own Flagsmith environment. The design is written down, with a guardrail margin this time, and waits for a
-  human to start it: [`experiment-real-players.md`](experiment-real-players.md).
-  <!-- REAL-PLAYERS -->
+- **Now running on real players.** How people decide needs people, so the same flag and metrics are live in the
+  game's Production environment since 29 November, 11:08 IST (Flagsmith experiment 2074), with a guardrail margin
+  this time. The design was written down before the start: [`experiment-real-players.md`](experiment-real-players.md).
+  <!-- REAL-PLAYERS --> No reading yet. The first count will be reported here, as "not a call yet" until the
+  stopping rule is met.
 
 ## The Agent Skill (Tracks 2 and 4)
 

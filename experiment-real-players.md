@@ -1,8 +1,11 @@
 # The same experiment, on real players: design
 
-**Status: prepared, not started.** This file was committed before the experiment exists in Flagsmith's Production
-environment. Starting it is a human decision (the skill's start gate), and the date and time of that approval will be
-added below when it happens.
+**Status: running since 29 November 2026, 11:08 IST** (Flagsmith experiment 2074, environment Production).
+
+This file was first committed as "prepared, not started", before the experiment existed in Flagsmith (commit
+`8ba6dba`). On 29 November Sharath approved the start in chat: "Yes, start it", in answer to "Start the real-player
+experiment in Production now?". The draft was then created at 0% rollout and started at 100%, 50/50. A check with
+24 throwaway identities, which record no exposure, showed both arms being served (13 control, 11 interval_first).
 
 The run in [`experiment.md`](experiment.md) used scripted players, so it could only show that the pipeline reads a
 planted effect back correctly. This one asks the real question: does showing the interval first change the call that
