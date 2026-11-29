@@ -5,6 +5,11 @@ to reproduce it and what the skill does about it. Everything here was observed o
 CLI 2.0.0) between 27 and 29 November 2026, in our own project. They are offered as feedback, and the first two would
 be small changes.
 
+**Upstream.** We checked Flagsmith's tracker on 29 November before reporting anything. Finding 1 had been reported
+three days earlier by another participant ([#9133](https://github.com/Flagsmith/flagsmith/issues/9133)), so we added our A/A evidence there as a comment.
+Finding 2 was not in the tracker, and we reported it as [#9177](https://github.com/Flagsmith/flagsmith/issues/9177). Finding 3 was already reported, with
+several reproductions ([#9128](https://github.com/Flagsmith/flagsmith/issues/9128)). The note below about guardrail rows matches [#9153](https://github.com/Flagsmith/flagsmith/issues/9153).
+
 ## 1. The recommendation banner has no threshold
 
 **What we saw.** Two experiments whose arms were identical, so any difference was noise.

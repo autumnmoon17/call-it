@@ -17,10 +17,10 @@ long outputs are trimmed, and paths on our machine are shortened.
 
 | | |
 | --- | --- |
-| Model requests | 19 |
-| Tool calls | 14 |
-| Context added by the whole run | **22,292 tokens** (from 74,648 before the skill loaded to 96,940 at the end) |
-| Output tokens | 7,377 |
+| Model requests | 23 |
+| Tool calls | 17 |
+| Context added by the whole run | **33,896 tokens** (from 74,648 before the skill loaded to 108,544 at the end) |
+| Output tokens | 8,314 |
 
 The 74,648 tokens the agent started with are our harness's own system prompt and tool
 definitions, present before the skill is loaded, so they are not counted as the skill's. Everything the skill and its
@@ -380,3 +380,49 @@ The status script printed "SRM not checked yet", so I checked the split by hand.
 Caveat: all 890 players are simulated, using the behaviour model written down in `experiment.md` before the run. This shows the mechanism works as modelled, not that real people behave this way.
 
 Phase 8 STOP: end experiment 942 and serve `interval_first` (variant id 37702) to everyone in Simulation. Production and the other environments are not touched, and the results freeze. Afterwards I'd record the call in `experiment.md` and offer a follow-up PR that removes the losing branch. I have not changed the experiment, and I'm waiting for Sharath's yes or no.
+
+**Human**
+
+> Sharath: yeah, roll out.
+> 
+> Operator: that is his answer, given in chat on 29 Nov at 11:17 IST, to the Phase 8 gate you raised (end experiment 942 and serve interval_first, variant id 37702, to everyone in Simulation). Run Phase 8 now as the skill describes: the complete call, then a fresh-identity eval to show which value everyone gets. Do not edit experiment.md or any other file (I record the call there), do not commit or push, and do not touch other environments. Report in at most 5 lines: the status returned, the value a fresh identity gets, and anything unexpected.
+
+```bash
+ENV=jaAbEKHUoqeaF6AJ3E57vu
+flagsmith api "api/v1/environments/$ENV/experiments/942/complete/" -F rollout_decision=variant -F rollout_variant=37702 --jq .status
+flagsmith eval result_card --identity "fresh-$RANDOM" --jq .value
+```
+
+```text
+Error: Post "https://api.flagsmith.com/api/v1/environments/jaAbEKHUoqeaF6AJ3E57vu/experiments/942/complete/": net/http: TLS handshake timeout
+interval_first
+```
+
+```bash
+ENV=jaAbEKHUoqeaF6AJ3E57vu
+flagsmith api "api/v1/environments/$ENV/experiments/942/" --jq '{status}'
+```
+
+```text
+{"status":"running"}
+```
+
+```bash
+ENV=jaAbEKHUoqeaF6AJ3E57vu
+flagsmith api "api/v1/environments/$ENV/experiments/942/complete/" -F rollout_decision=variant -F rollout_variant=37702 --jq .status
+for i in 1 2 3 4 5 6; do flagsmith eval result_card --identity "fresh-$RANDOM" --jq .value; done | sort | uniq -c
+```
+
+```text
+completed
+      6 interval_first
+```
+
+**Agent**
+
+Experiment 942 is now ended, and `interval_first` is served to everyone in Simulation.
+
+- **Status returned:** `completed`.
+- **Fresh identities:** 6 of 6 got `interval_first`.
+- **Unexpected:** the first `complete` call failed with a TLS handshake timeout. I read the experiment status, which was still `running`, so the request never reached the server. I then retried the identical call once and it succeeded. The `interval_first` from the first fresh-identity eval could have been the 50/50 split, so I re-checked with six identities after the completion.
+- **Not touched:** `experiment.md`, any other file, git, and other environments.

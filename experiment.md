@@ -107,6 +107,13 @@ Read interval first:
 
 **Decision, by the rule fixed before launch: ship `interval_first`, with the guardrail trade-off stated.**
 
+**Rolled out on 29 November 2026, 11:20 IST.** Sharath approved the skill's roll-out gate in chat ("yeah, roll
+out"). The agent then completed experiment 942 with `interval_first` as the roll-out decision. Its first attempt
+timed out before reaching the server: it checked that the experiment was still running and repeated the same call
+once. Flagsmith now reports the experiment as `completed`, and fresh identities in the Simulation environment are
+served `interval_first` (6 of 6 in the agent's check, 8 of 8 in ours). The transcript is in
+[`docs/skill-run.md`](docs/skill-run.md).
+
 ### Deviations from the pre-registration
 
 - The 890 players include a 10-player smoke run (seed 7) made on the live site just before the 880-player run

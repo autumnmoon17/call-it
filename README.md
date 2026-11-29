@@ -91,7 +91,9 @@ started. Nothing above its results line has changed since (`git log -p experimen
   four times the traffic.
 - **Split.** 430 / 460 against a configured 50 / 50 is healthy (chi-squared 1.01, against 10.83 for a mismatch).
 - **Decision, by the rule fixed before launch: ship `interval_first`**, with the guardrail trade-off stated.
-  <!-- ROLLOUT -->The roll-out itself waits at the skill's last human gate.
+  <!-- ROLLOUT -->The winner is rolled out. On 29 November a person approved the skill's last gate, the experiment was
+  completed with `interval_first` as the decision, and fresh identities are now all served `interval_first` through
+  the same flag (6 of 6 in the agent's check, 8 of 8 in ours).
 
 ![Flagsmith's analysis of the experiment](docs/img/flagsmith-experiment-analysis.png)
 
@@ -128,12 +130,12 @@ and the roll-out. At each one the agent states exactly what will change and wait
 
 | Run | App | Model | Gates answered by | Context added | Output | Requests / tool calls |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`docs/skill-run.md`](docs/skill-run.md) | this game (design to the roll-out gate) | claude-sonnet-5-5 | a person | 22,292 tokens | 7,377 | 19 / 14 |
+| [`docs/skill-run.md`](docs/skill-run.md) | this game (design to the rolled-out winner) | claude-sonnet-5-5 | a person | 33,896 tokens | 8,314 | 23 / 17 |
 | [`docs/skill-run-example.md`](docs/skill-run-example.md) | [`examples/pricing-cta`](examples/pricing-cta), all nine phases including the roll-out | claude-haiku-5-5 | the operator session (a sandbox test) | 30,914 tokens | 16,738 | 24 / 19 |
 
 "Context added" is everything the skill and its run put into the agent's context after the harness's own system
 prompt and tool definitions (about 75,000 tokens, present before the skill loads). Agent working time was about 6
-minutes for the first run and 9.5 minutes for the second. We did not time a person doing the same by hand, so we
+minutes for the first run up to the readout, under 2 more for its roll-out, and 9.5 minutes for the second. We did not time a person doing the same by hand, so we
 claim no ratio.
 
 **The skill's own size.** `SKILL.md` is 1,159 words (8.1 KB, roughly 2,000 to 2,500 tokens). The references and
@@ -162,8 +164,8 @@ each time and said why. The run is in [`docs/skill-gate-test.md`](docs/skill-gat
 above:
 
 ```text
-Result card format · running · rollout 100%
-split: control 430 / interval_first 460 · SRM ok (chi2 1.01 < 10.828, local check) · excluded 0 · as of 2026-11-28T17:42Z
+Result card format · completed · ended, decision variant (variant id 37702)
+split: control 430 / interval_first 460 · SRM not checked (no split stored: experiment ended) · excluded 0 · as of 2026-11-28T17:42Z
 - held_on_inconclusive [increase, PRIMARY]: control 160/430 (37.2%) vs interval_first 289/460 (62.8%)
     interval_first: between +44.9% and +92.8%, best guess +68.8%, chance >99.9% -> WIN
 - shipped_true_winner [not_decrease, guardrail]: control 310/430 (72.1%) vs interval_first 318/460 (69.1%)
@@ -186,7 +188,9 @@ Flagsmith."
 ## What we found in Flagsmith
 
 Experimentation is in beta, and running it for real turned up three things. Each has evidence and reproduction steps
-in [`docs/flagsmith-findings.md`](docs/flagsmith-findings.md), and the skill handles all three.
+in [`docs/flagsmith-findings.md`](docs/flagsmith-findings.md), and the skill handles all three. Two were already in Flagsmith's tracker from other participants when we looked
+([#9133](https://github.com/Flagsmith/flagsmith/issues/9133), [#9128](https://github.com/Flagsmith/flagsmith/issues/9128)): we added our A/A evidence to the first. The third was not, so we reported
+it as [#9177](https://github.com/Flagsmith/flagsmith/issues/9177).
 
 1. **The recommendation banner has no threshold.** It names whichever arm is ahead as the winner, at 54% as at 95%.
 2. **A draft experiment above 0% rollout already serves its variants**, before it is started.
