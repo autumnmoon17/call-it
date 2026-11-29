@@ -4,7 +4,7 @@
 and an Agent Skill that ran that experiment end to end with the Flagsmith CLI.
 
 **[Play the game](https://autumnmoon17.github.io/call-it/)** ·
-**[Read your own result](https://autumnmoon17.github.io/call-it/read.html)** · **[Demo video](https://youtu.be/z7dOMA3REEo)** ·
+**[Read your own result](https://autumnmoon17.github.io/call-it/read.html)** · **[Demo video](https://youtu.be/cMMnWbm2NTg)** ·
 [The experiment](#the-experiment-track-1) · [The Agent Skill](#the-agent-skill-tracks-2-and-4) ·
 [What we found in Flagsmith](docs/flagsmith-findings.md) · [For judges](#for-judges)
 
@@ -258,9 +258,9 @@ a local file the CLI reads.
 ## Demo video
 
 <!-- VIDEO -->
-[![Watch the demo (2 min 46 s)](docs/img/video-thumb.jpg)](https://youtu.be/z7dOMA3REEo)
+[![Watch the demo (2 min 46 s)](docs/img/video-thumb.jpg)](https://youtu.be/cMMnWbm2NTg)
 
-**[Watch the demo on YouTube](https://youtu.be/z7dOMA3REEo)** (2 min 46 s): the A/A banner, the game being played, the experiment, the
+**[Watch the demo on YouTube](https://youtu.be/cMMnWbm2NTg)** (2 min 46 s): the A/A banner, the game being played, the experiment, the
 agent's approval gates, the result read interval first, and the roll-out. The narration is an AI voice.
 
 ## How this was built
