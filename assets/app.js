@@ -39,7 +39,7 @@ function showIntro() {
         <strong>ship</strong> the change, <strong>keep testing</strong>, or <strong>keep control</strong>.</p>
       <button class="primary" id="start" type="button">Start</button>
       <p class="fine">This page is itself a live A/B test, run with Flagsmith Experimentation. We record your four
-        calls against a random id. No names, no emails, no cookies beyond that id.</p>
+        calls against a random id. No names, no emails, no tracking beyond that id.</p>
     </section>`;
   document.getElementById('start').addEventListener('click', start, { once: true });
 }
@@ -121,6 +121,10 @@ async function finish() {
       <h1 class="score">${correct} of ${CARDS.length} called right</h1>
       <p class="group">You were part of a live experiment: your results were shown <strong>${formatName}</strong>.
         <a href="#behind">What that means</a></p>
+      <div class="next">
+        <button class="primary" id="share" type="button">Challenge a teammate</button>
+        <a href="read.html">Read your own result →</a>
+      </div>
       <ol class="review">
         ${CARDS.map((card, i) => {
           const ok = state.calls[i] === card.right;
@@ -152,6 +156,20 @@ async function finish() {
         <p><a href="${REPO_URL}" target="_blank" rel="noopener">See the experiment, the code and the results on GitHub →</a></p>
       </div>
     </section>`;
+  const share = document.getElementById('share');
+  share.addEventListener('click', async () => {
+    const text = `I called ${correct} of ${CARDS.length} A/B test results right. Can you?`;
+    const url = 'https://autumnmoon17.github.io/call-it/';
+    try {
+      if (navigator.share) await navigator.share({ title: 'Call It', text, url });
+      else {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        share.textContent = 'Copied: paste it anywhere';
+      }
+    } catch {
+      // the player closed the share sheet
+    }
+  });
   window.scrollTo({ top: 0 });
 }
 

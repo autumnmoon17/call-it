@@ -224,12 +224,48 @@ svg.interval .end-label { fill: var(--text); font: 700 14px var(--font-mono); }
 .rules li { margin: 4px 0; }
 .behind p { margin: 6px 0; color: #cfd4df; }
 
+/* Score screen: what to do next */
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 28px; }
+.next button.primary { font-size: 16px; padding: 12px 22px; }
+.next a, .link-strong { color: #b9a8ff; font-weight: 600; text-decoration: none; }
+.next a:hover, .link-strong:hover { text-decoration: underline; }
+
+/* Read your own result */
+.reader { padding: 40px 0 24px; }
+.reader h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.05; margin: 0 0 16px; }
+.reader form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 24px 0 16px; }
+.reader fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; margin: 0; display: grid; gap: 10px; background: rgba(255, 255, 255, 0.015); min-width: 0; }
+.reader legend { padding: 0 6px; color: var(--muted); font: 500 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.reader label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.reader input[type=number] { font: 700 22px var(--font-mono); color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+.reader input:focus-visible { outline: 3px solid #b9a8ff; outline-offset: 1px; }
+.reader .row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.reader .examples button { background: var(--surface); color: var(--text); padding: 8px 12px; font-size: 13px; }
+.reader .examples button:hover { border-color: var(--accent); }
+.verdict { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 16px 0; background: var(--surface); }
+.verdict.ship { border-left-color: var(--pos); }
+.verdict.control { border-left-color: var(--neg); }
+.verdict.wait { border-left-color: #ffb454; }
+.verdict h2 { margin: 0 0 6px; font-size: 24px; }
+.verdict p { margin: 6px 0 0; color: #cfd4df; }
+.note { color: var(--muted); font-size: 14px; }
+
 @media (max-width: 560px) {
   .tag { display: none; }
-  .result-card { padding: 18px; }
-  .tiles { grid-template-columns: 1fr; }
-  .calls { grid-template-columns: 1fr; }
-  .call { padding: 14px; }
+  .result-card { padding: 16px; }
+  .card-head { margin-bottom: 14px; }
+  .tiles { gap: 8px; }
+  .tile { padding: 12px; }
+  .tile-value { font-size: clamp(28px, 9vw, 40px); }
+  /* On a phone the three calls stay in view: nobody has to scroll to learn that "keep testing" exists. */
+  .play { padding-bottom: 96px; }
+  .calls {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(11, 13, 18, 0.96); border-top: 1px solid var(--line);
+  }
+  .call { padding: 14px 4px; font-size: 15px; }
+  .reader form { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

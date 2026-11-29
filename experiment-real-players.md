@@ -41,3 +41,10 @@ people make?
 - The first card is the only one the primary metric uses, and it is the same card for everyone.
 - People can play twice in another browser. We do not try to detect that.
 - We will not play the live game ourselves to move the numbers.
+- Invitations to play do not say which card is the hard one, and the page preview does not either.
+
+## Changed before the start
+
+On phones the three call buttons used to stack below the card, so *Keep testing* could sit under the fold. Before
+any real player was enrolled, the phone layout was changed so that all three buttons stay in view in both formats.
+The scripted run in `experiment.md` used desktop-sized browsers and is not affected.

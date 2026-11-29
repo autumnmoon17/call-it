@@ -107,4 +107,4 @@ export function renderCard(format, card, index, total) {
     : renderNumberFirst(card, index, total);
 }
 
-export { pct };
+export { pct, intervalSvg };

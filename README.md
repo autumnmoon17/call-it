@@ -3,7 +3,8 @@
 **Can you call an A/B test?** A 60-second game, a Flagsmith experiment on how experiment results should be shown,
 and an Agent Skill that ran that experiment end to end with the Flagsmith CLI.
 
-**[Play the game](https://autumnmoon17.github.io/call-it/)** · [Demo video](#demo-video) ·
+**[Play the game](https://autumnmoon17.github.io/call-it/)** ·
+**[Read your own result](https://autumnmoon17.github.io/call-it/read.html)** · [Demo video](#demo-video) ·
 [The experiment](#the-experiment-track-1) · [The Agent Skill](#the-agent-skill-tracks-2-and-4) ·
 [What we found in Flagsmith](docs/flagsmith-findings.md) · [For judges](#for-judges)
 
@@ -16,6 +17,9 @@ Built for Toggle Wars (WeMakeDevs × Flagsmith), 26 to 29 November 2026. Entered
 ## At a glance
 
 - **The game.** Four A/B test results. For each one you choose *ship it*, *keep testing* or *keep control*.
+- **A reader for your own test.** [Type four numbers](https://autumnmoon17.github.io/call-it/read.html) from any
+  two-arm test and get the reading the game teaches: the interval first, then the call, and how much more data
+  it would take. It uses the same formula as Flagsmith's statistics engine, and nothing leaves the page.
 - **The experiment.** One Flagsmith multivariate flag shows every result either *number first* (chance to win as the
   headline) or *interval first* (the 95% interval, drawn against zero). With 890 scripted players, the share who chose
   *keep testing* on a tempting, inconclusive result went from 37.2% to 62.8%. That effect was planted by the

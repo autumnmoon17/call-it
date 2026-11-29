@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read your own A/B test result · Call It</title>
+  <meta name="description" content="Type four numbers from any A/B test and get an honest reading: the interval first, then the call. Nothing leaves the page.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Read your own A/B test result">
+  <meta property="og:description" content="Four numbers in, an honest reading out: the interval first, then ship, keep testing or keep control.">
+  <meta property="og:url" content="https://autumnmoon17.github.io/call-it/read.html">
+  <meta property="og:image" content="https://autumnmoon17.github.io/call-it/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site">
+    <a class="brand" href="./" aria-label="Call It, home">
+      <img src="assets/mark.svg" alt="" width="28" height="28">
+      <span>Call It</span>
+    </a>
+    <span class="tag">Toggle Wars · Flagsmith Experimentation</span>
+  </header>
+  <main>
+    <section class="reader">
+      <p class="eyebrow">For the test you are running right now</p>
+      <h1>Read your own result</h1>
+      <p class="lede">Type four numbers from any A/B test. You get the reading this project argues for:
+        the interval first, then the call. Nothing you type leaves this page.</p>
+
+      <form onsubmit="return false" aria-label="Your experiment's counts">
+        <fieldset>
+          <legend>Control</legend>
+          <label>Users <input id="nc" type="number" inputmode="numeric" min="2" step="1" value="425"></label>
+          <label>Conversions <input id="cc" type="number" inputmode="numeric" min="0" step="1" value="148"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Variant</legend>
+          <label>Users <input id="nt" type="number" inputmode="numeric" min="2" step="1" value="459"></label>
+          <label>Conversions <input id="ct" type="number" inputmode="numeric" min="0" step="1" value="186"></label>
+        </fieldset>
+        <div class="row">
+          <label style="display:flex; gap:8px; align-items:center; color:#cfd4df; font-size:14px"><input id="lower" type="checkbox"> Lower is better for this metric (bounces, refunds)</label>
+        </div>
+        <div class="row examples">
+          <span class="note">Try:</span>
+          <button type="button" data-example="aa">an A/A test with identical arms</button>
+          <button type="button" data-example="card">the game's first card</button>
+          <button type="button" data-example="ours">our experiment</button>
+        </div>
+      </form>
+
+      <div id="out" aria-live="polite"></div>
+
+      <div class="rules">
+        <h2>The rule behind the call</h2>
+        <ul>
+          <li><strong>Ship</strong> when the whole 95% interval is on the good side of zero.</li>
+          <li><strong>Keep testing</strong> whenever zero is inside the interval, however good the headline number looks.</li>
+          <li><strong>Keep control</strong> when the whole interval is on the wrong side of zero.</li>
+        </ul>
+      </div>
+      <div class="behind">
+        <h2>What this is</h2>
+        <p>For a yes/no metric (did the user convert or not), this page uses the same formula as Flagsmith's statistics
+          engine, so for the same counts it agrees with the Flagsmith results page. In Flagsmith, "users" are the
+          exposures in each arm and "conversions" are the identities who fired the metric's event. For sums and means,
+          and for reading every metric of a live experiment in one go, use the
+          <a class="link-strong" href="https://github.com/autumnmoon17/call-it/tree/main/skills/flagsmith-experiment">Agent Skill's status script</a>.</p>
+        <p><a class="link-strong" href="./">Now try the one-minute game: can you call four results? →</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="site">
+    <span>An open-source experiment for the Toggle Wars hackathon.</span>
+    <a href="https://github.com/autumnmoon17/call-it" target="_blank" rel="noopener">Source</a>
+  </footer>
+  <script type="module" src="assets/read.js"></script>
+</body>
+</html>
